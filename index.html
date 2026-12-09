@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  🎄 LISTA DE REGALOS DE NAVIDAD · FAMILIA                         ║
+  ║  Un único archivo para GitHub Pages + Firebase Firestore          ║
+  ║                                                                  ║
+  ║  ➜ Busca el bloque «1. CONFIGURACIÓN DE FIREBASE» más abajo y     ║
+  ║    pega ahí tu objeto firebaseConfig.                            ║
+  ║  ➜ Mientras no lo pegues, la app funciona en «modo local»         ║
+  ║    (los datos se guardan solo en ese navegador) para que puedas  ║
+  ║    probarla.                                                     ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F4D3A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Regalos" />
+  <title>Regalos de Navidad · Familia</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+
+  <!-- Tipografías (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS por CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            snow:   '#FBF7F0',
+            cream:  '#F4ECDF',
+            forest: { DEFAULT: '#1F4D3A', dark: '#143528', light: '#2E6B52' },
+            berry:  { DEFAULT: '#9E1B32', dark: '#7A1426' },
+            gold:   { DEFAULT: '#C9A24A', light: '#E6CD8E' },
+            ink:    '#2A2520'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #2A2520;
+      background-color: #FBF7F0;
+      background-image:
+        radial-gradient(circle at 8% 0%, rgba(201,162,74,.16), transparent 38%),
+        radial-gradient(circle at 95% 8%, rgba(158,27,50,.09), transparent 34%),
+        radial-gradient(circle at 50% 110%, rgba(31,77,58,.12), transparent 50%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100dvh;
+    }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* Nieve */
+    #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .app-layer { position: relative; z-index: 2; }
+
+    /* Botones */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      min-height: 50px; padding: 0 1.15rem; border-radius: 16px;
+      font-weight: 700; font-size: .95rem; line-height: 1.1; text-align: center;
+      transition: transform .12s ease, background-color .2s ease, box-shadow .2s ease, border-color .2s ease;
+      user-select: none;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .55; pointer-events: none; }
+    .btn-green { background: #1F4D3A; color: #fff; box-shadow: 0 8px 18px -8px rgba(31,77,58,.7); }
+    .btn-green:hover { background: #173D2E; }
+    .btn-red { background: #9E1B32; color: #fff; box-shadow: 0 8px 18px -8px rgba(158,27,50,.7); }
+    .btn-red:hover { background: #7A1426; }
+    .btn-outline { background: #fff; color: #1F4D3A; border: 1.5px solid rgba(31,77,58,.22); }
+    .btn-outline:hover { border-color: #1F4D3A; background: #F7FAF8; }
+    .btn-soft-red { background: rgba(158,27,50,.07); color: #9E1B32; border: 1.5px solid rgba(158,27,50,.2); }
+    .btn-soft-red:hover { background: rgba(158,27,50,.12); }
+    .btn-ghost { background: transparent; color: rgba(42,37,32,.7); }
+    .btn-ghost:hover { background: rgba(42,37,32,.06); }
+
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      min-height: 42px; padding: 0 .85rem; border-radius: 12px;
+      font-size: .85rem; font-weight: 600; color: rgba(42,37,32,.62);
+      transition: background-color .2s, color .2s;
+    }
+    .icon-btn:hover { background: rgba(31,77,58,.07); color: #1F4D3A; }
+    .icon-btn.danger:hover { background: rgba(158,27,50,.08); color: #9E1B32; }
+
+    /* Tarjetas */
+    .card {
+      background: #fff; border-radius: 24px;
+      border: 1px solid rgba(201,162,74,.22);
+      box-shadow: 0 1px 2px rgba(42,37,32,.04), 0 14px 34px -16px rgba(42,37,32,.22);
+    }
+    .gift-card { position: relative; overflow: hidden; padding: 1.15rem 1.15rem .6rem; animation: rise .35s ease both; }
+    .gift-icon {
+      flex: none; width: 48px; height: 48px; border-radius: 16px;
+      display: grid; place-items: center; font-size: 1.5rem;
+      background: linear-gradient(135deg, #F4ECDF, #FBF7F0);
+      border: 1px solid rgba(201,162,74,.3);
+    }
+    .price-chip {
+      flex: none; padding: .3rem .65rem; border-radius: 999px;
+      background: rgba(201,162,74,.16); color: #7A5B12;
+      font-weight: 700; font-size: .85rem; white-space: nowrap;
+    }
+    .notes {
+      margin-top: .85rem; padding: .7rem .9rem; border-radius: 14px;
+      background: #FBF7F0; border: 1px dashed rgba(201,162,74,.45);
+      font-size: .9rem; color: rgba(42,37,32,.85); white-space: pre-line; word-break: break-word;
+    }
+
+    /* Avatares */
+    .avatar {
+      display: grid; place-items: center; border-radius: 999px;
+      background: radial-gradient(circle at 30% 25%, #fff, #F4ECDF);
+      border: 2px solid rgba(201,162,74,.55);
+      box-shadow: inset 0 -4px 8px rgba(201,162,74,.15), 0 6px 14px -8px rgba(42,37,32,.35);
+      line-height: 1;
+    }
+
+    /* Perfil (pantalla inicial) */
+    .profile-card {
+      width: 100%; display: flex; flex-direction: column; align-items: center; gap: .6rem;
+      padding: 1.5rem .75rem 1.25rem; border-radius: 26px; background: #fff;
+      border: 1px solid rgba(201,162,74,.25);
+      box-shadow: 0 14px 34px -18px rgba(42,37,32,.3);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      animation: rise .45s ease both;
+    }
+    .profile-card:hover { transform: translateY(-3px); border-color: #C9A24A; box-shadow: 0 20px 40px -18px rgba(31,77,58,.4); }
+    .profile-card:active { transform: scale(.97); }
+
+    /* Pestañas de personas */
+    .person-tab {
+      display: flex; flex-direction: column; align-items: center; gap: .3rem;
+      padding: .6rem .25rem .55rem; border-radius: 18px; min-width: 0;
+      border: 1.5px solid transparent; transition: all .2s ease; position: relative;
+    }
+    .person-tab:hover { background: rgba(31,77,58,.05); }
+    .person-tab.active { background: #1F4D3A; color: #fff; border-color: #C9A24A; box-shadow: 0 10px 22px -12px rgba(31,77,58,.8); }
+    .person-tab .count {
+      position: absolute; top: 4px; right: 8px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; font-size: .68rem; font-weight: 800; display: grid; place-items: center;
+      background: #9E1B32; color: #fff;
+    }
+    .person-tab.active .count { background: #C9A24A; color: #143528; }
+
+
+    /* Formularios */
+    .label { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: rgba(42,37,32,.7); margin-bottom: .4rem; }
+    .field {
+      width: 100%; min-height: 52px; border-radius: 15px;
+      border: 1.5px solid #E8DFCF; background: #FFFDF9;
+      padding: .8rem 1rem; font-size: 16px; color: #2A2520;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    textarea.field { min-height: 96px; resize: vertical; }
+    .field:focus { outline: none; border-color: #1F4D3A; box-shadow: 0 0 0 4px rgba(31,77,58,.12); background: #fff; }
+    .field.error { border-color: #9E1B32; box-shadow: 0 0 0 4px rgba(158,27,50,.12); }
+    select.field { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231F4D3A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 44px; }
+
+
+    .emoji-opt {
+      aspect-ratio: 1; border-radius: 16px; font-size: 1.6rem; display: grid; place-items: center;
+      background: #FBF7F0; border: 2px solid transparent; transition: all .15s;
+    }
+    .emoji-opt:hover { background: #F4ECDF; }
+    .emoji-opt.on { border-color: #C9A24A; background: #fff; box-shadow: 0 6px 14px -8px rgba(201,162,74,.8); transform: scale(1.06); }
+
+    /* Modales (hoja inferior en móvil, centrado en escritorio) */
+    .modal.hidden { display: none; }
+    .sheet {
+      width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto;
+      background: #FFFDF9; border-radius: 28px 28px 0 0;
+      box-shadow: 0 -20px 50px -20px rgba(0,0,0,.35);
+      animation: sheetUp .3s cubic-bezier(.2,.8,.2,1) both;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 640px) { .sheet { border-radius: 28px; } }
+    .grabber { width: 44px; height: 5px; border-radius: 99px; background: rgba(42,37,32,.15); margin: 10px auto 0; }
+    @media (min-width: 640px) { .grabber { display: none; } }
+
+    /* Botón flotante */
+    .fab {
+      position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
+      bottom: max(18px, env(safe-area-inset-bottom));
+      box-shadow: 0 16px 30px -10px rgba(158,27,50,.75);
+    }
+    .fab:active { transform: translateX(-50%) scale(.97); }
+
+    /* Toast */
+    #toast-wrap { position: fixed; z-index: 70; left: 50%; transform: translateX(-50%); bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px); width: min(92vw, 420px); display: flex; flex-direction: column; gap: .5rem; pointer-events: none; }
+    .toast { pointer-events: none; padding: .85rem 1rem; border-radius: 16px; background: #143528; color: #fff; font-weight: 600; font-size: .9rem; box-shadow: 0 14px 30px -10px rgba(0,0,0,.4); animation: rise .25s ease both; display: flex; gap: .6rem; align-items: center; }
+    .toast.error { background: #7A1426; }
+    .toast.out { animation: fadeOut .3s ease forwards; }
+
+    /* Detalles decorativos */
+    .ornament-line { display: flex; align-items: center; gap: .75rem; color: #C9A24A; }
+    .ornament-line::before, .ornament-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,162,74,.7), transparent); }
+    .header-glass { background: rgba(251,247,240,.82); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid rgba(201,162,74,.25); }
+    .live-dot { width: 8px; height: 8px; border-radius: 99px; background: #2E9E6B; box-shadow: 0 0 0 0 rgba(46,158,107,.6); animation: pulse 2s infinite; }
+    .live-dot.local { background: #D99A1E; box-shadow: none; animation: none; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes sheetUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateY(8px); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46,158,107,.55); } 70% { box-shadow: 0 0 0 8px rgba(46,158,107,0); } 100% { box-shadow: 0 0 0 0 rgba(46,158,107,0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 34px; height: 34px; border-radius: 99px; border: 3px solid rgba(31,77,58,.15); border-top-color: #9E1B32; animation: spin .8s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+
+<body class="antialiased">
+  <!-- Lienzo de la nieve -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="app-layer">
+
+    <!-- ══════════════ PANTALLA DE CARGA ══════════════ -->
+    <section id="screen-loading" class="min-h-[100dvh] flex flex-col items-center justify-center gap-4">
+      <div class="text-5xl">🎄</div>
+      <div class="spinner"></div>
+      <p class="text-sm text-ink/60 font-semibold">Preparando los regalos…</p>
+    </section>
+
+    <!-- ══════════════ PANTALLA 1: ELEGIR PERFIL ══════════════ -->
+    <section id="screen-login" class="hidden min-h-[100dvh] px-5 py-10 sm:py-16">
+      <div class="max-w-xl mx-auto">
+        <div class="flex justify-end">
+          <button data-action="toggle-snow" class="icon-btn snow-toggle" aria-pressed="true"></button>
+        </div>
+
+        <header class="text-center mt-4">
+          <div class="text-5xl mb-3 select-none" aria-hidden="true">🎄</div>
+          <p class="uppercase tracking-[.25em] text-[11px] font-bold text-gold">Navidad en familia</p>
+          <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-forest mt-2 leading-tight">
+            Nuestra lista de <span class="italic text-berry">regalos</span>
+          </h1>
+          <div class="ornament-line mt-5 max-w-xs mx-auto text-sm">✦</div>
+          <p id="countdown" class="mt-4 text-ink/70 font-semibold"></p>
+        </header>
+
+        <h2 class="mt-10 mb-4 text-center text-sm font-bold text-ink/60">¿Quién eres?</h2>
+        <div id="profile-grid" class="grid grid-cols-2 gap-4"></div>
+
+        <p class="text-center text-xs text-ink/50 mt-6">Pulsa ✎ para cambiar el nombre o el avatar de cada persona.</p>
+
+        <div id="local-hint" class="hidden mt-8 card p-4 text-sm text-ink/75">
+          <p class="font-bold text-berry mb-1">⚠️ Modo local (sin Firebase)</p>
+          <p>Ahora mismo los datos solo se guardan en este navegador. Pega tu <code class="bg-cream px-1 rounded">firebaseConfig</code> en el código para compartir la lista con toda la familia en tiempo real.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ PANTALLA 2: APP PRINCIPAL ══════════════ -->
+    <section id="screen-app" class="hidden min-h-[100dvh] pb-32">
+      <!-- Cabecera -->
+      <header class="header-glass sticky top-0 z-20" style="padding-top: env(safe-area-inset-top);">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl" aria-hidden="true">🎁</span>
+            <div class="min-w-0">
+              <p class="font-display font-bold text-forest text-lg leading-none truncate">Regalos de Navidad</p>
+              <p class="flex items-center gap-1.5 text-[11px] font-semibold text-ink/55 mt-1">
+                <span id="conn-dot" class="live-dot"></span><span id="conn-label">En directo</span>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button data-action="toggle-snow" class="icon-btn snow-toggle !px-2.5" aria-pressed="true"></button>
+            <button data-action="logout" class="flex items-center gap-2 pl-1.5 pr-3 h-11 rounded-full bg-white border border-gold/30 shadow-sm hover:border-gold transition" title="Cambiar de persona">
+              <span id="me-avatar" class="avatar w-8 h-8 text-lg"></span>
+              <span class="text-left leading-tight hidden xs:block sm:block">
+                <span id="me-name" class="block text-sm font-bold text-forest max-w-[110px] truncate"></span>
+                <span class="block text-[10px] font-semibold text-ink/50">Cambiar</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-3xl mx-auto px-4 pt-5">
+        <!-- Pestañas de las 4 personas -->
+        <nav id="person-tabs" class="card p-2 grid grid-cols-4 gap-1" aria-label="Listas de cada persona"></nav>
+
+        <!-- Resumen de la lista -->
+        <section id="list-summary" class="mt-6"></section>
+
+        <!-- Lista de regalos -->
+        <div id="gift-list" class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+      </main>
+
+      <!-- Botón flotante: añadir regalo -->
+      <button data-action="new-gift" class="btn btn-red fab !min-h-[56px] !px-6 !rounded-full text-base">
+        <span class="text-xl leading-none">＋</span> <span id="fab-label">Añadir regalo</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- ══════════════ MODAL: AÑADIR / EDITAR REGALO ══════════════ -->
+  <div id="gift-modal" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+    <div class="absolute inset-0 bg-forest-dark/45 backdrop-blur-[2px]" data-action="close-modal"></div>
+    <div class="relative h-full flex items-end sm:items-center justify-center sm:p-6 pointer-events-none">
+      <form id="gift-form" class="sheet pointer-events-auto" novalidate>
+        <div class="grabber"></div>
+        <div class="px-5 sm:px-7 pt-4 sm:pt-6">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="uppercase tracking-[.2em] text-[10px] font-bold text-gold">Lista de deseos</p>
+              <h2 id="gift-modal-title" class="font-display text-2xl font-bold text-forest mt-1">Añadir regalo</h2>
+            </div>
+            <button type="button" data-action="close-modal" class="icon-btn !px-3 text-xl" aria-label="Cerrar">✕</button>
+          </div>
+
+          <div class="mt-5 space-y-4">
+            <div>
+              <label class="label" for="f-name">Nombre del regalo *</label>
+              <input id="f-name" class="field" type="text" maxlength="120" placeholder="Ej.: Sudadera de lana verde" autocomplete="off" />
+              <p id="f-name-err" class="hidden text-xs font-semibold text-berry mt-1.5">Escribe el nombre del regalo.</p>
+            </div>
+            <div>
+              <label class="label" for="f-link">Enlace de compra <span class="font-medium text-ink/45">(opcional)</span></label>
+              <input id="f-link" class="field" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://…" />
+            </div>
+            <div>
+              <label class="label" for="f-price">Precio aproximado <span class="font-medium text-ink/45">(opcional, €)</span></label>
+              <input id="f-price" class="field" type="text" inputmode="decimal" placeholder="Ej.: 29,90" />
+            </div>
+            <div>
+              <label class="label" for="f-notes">Notas <span class="font-medium text-ink/45">(talla, color, detalles…)</span></label>
+              <textarea id="f-notes" class="field" maxlength="600" placeholder="Talla M, mejor en color verde botella…"></textarea>
+            </div>
+          </div>
+
+          <div class="mt-6 flex gap-3">
+            <button type="button" data-action="close-modal" class="btn btn-ghost flex-1">Cancelar</button>
+            <button type="submit" id="gift-submit" class="btn btn-green flex-[2]">Guardar regalo</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ MODAL: EDITAR PERFIL ══════════════ -->
+  <div id="profile-modal" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="absolute inset-0 bg-forest-dark/45 backdrop-blur-[2px]" data-action="close-modal"></div>
+    <div class="relative h-full flex items-end sm:items-center justify-center sm:p-6 pointer-events-none">
+      <form id="profile-form" class="sheet pointer-events-auto" novalidate>
+        <div class="grabber"></div>
+        <div class="px-5 sm:px-7 pt-4 sm:pt-6">
+          <div class="flex items-start justify-between gap-3">
+            <h2 id="profile-modal-title" class="font-display text-2xl font-bold text-forest">Editar perfil</h2>
+            <button type="button" data-action="close-modal" class="icon-btn !px-3 text-xl" aria-label="Cerrar">✕</button>
+          </div>
+          <div class="flex justify-center mt-4">
+            <span id="p-preview" class="avatar w-24 h-24 text-5xl"></span>
+          </div>
+          <div class="mt-5">
+            <label class="label" for="p-name">Nombre</label>
+            <input id="p-name" class="field" type="text" maxlength="20" autocomplete="off" />
+            <p id="p-name-err" class="hidden text-xs font-semibold text-berry mt-1.5">El nombre no puede estar vacío.</p>
+          </div>
+          <div class="mt-5">
+            <span class="label">Avatar navideño</span>
+            <div id="emoji-grid" class="grid grid-cols-6 gap-2"></div>
+          </div>
+          <div class="mt-6 flex gap-3">
+            <button type="button" data-action="close-modal" class="btn btn-ghost flex-1">Cancelar</button>
+            <button type="submit" class="btn btn-green flex-[2]">Guardar perfil</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════ MODAL: CONFIRMACIÓN ══════════════ -->
+  <div id="confirm-modal" class="modal hidden fixed inset-0 z-[60]" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="absolute inset-0 bg-forest-dark/45 backdrop-blur-[2px]" data-action="confirm-no"></div>
+    <div class="relative h-full flex items-end sm:items-center justify-center sm:p-6 pointer-events-none">
+      <div class="sheet pointer-events-auto">
+        <div class="grabber"></div>
+        <div class="px-5 sm:px-7 pt-5 sm:pt-7 text-center">
+          <div id="confirm-icon" class="text-4xl">🎁</div>
+          <h2 id="confirm-title" class="font-display text-2xl font-bold text-forest mt-2"></h2>
+          <p id="confirm-msg" class="text-ink/70 mt-2"></p>
+          <div class="mt-6 flex gap-3">
+            <button data-action="confirm-no" class="btn btn-ghost flex-1">Cancelar</button>
+            <button data-action="confirm-yes" id="confirm-ok" class="btn btn-red flex-1">Aceptar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <script type="module">
+    /* ══════════════════════════════════════════════════════════════════
+       1. CONFIGURACIÓN DE FIREBASE
+       ──────────────────────────────────────────────────────────────────
+       👇👇👇  PEGA AQUÍ TU OBJETO firebaseConfig  👇👇👇
+       (Firebase Console → ⚙️ Configuración del proyecto → Tus apps → Web)
+       Sustituye el objeto entero por el tuyo. Mientras siga con los
+       textos "PEGA_AQUI…", la app funcionará en modo local.
+       ══════════════════════════════════════════════════════════════════ */
+    const firebaseConfig = {
+      apiKey: "PEGA_AQUI_TU_API_KEY",
+      authDomain: "PEGA_AQUI.firebaseapp.com",
+      projectId: "PEGA_AQUI_TU_PROJECT_ID",
+      storageBucket: "PEGA_AQUI.appspot.com",
+      messagingSenderId: "PEGA_AQUI",
+      appId: "PEGA_AQUI"
+    };
+    /* 👆👆👆  FIN DE LA CONFIGURACIÓN  👆👆👆 */
+
+    const FIREBASE_VERSION = '10.12.2';
+    const FIREBASE_READY = !!firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('PEGA_AQUI');
+
+    /* ══════════════════════════════════════════════════════════════════
+       2. DATOS POR DEFECTO
+       ══════════════════════════════════════════════════════════════════ */
+    const PROFILE_IDS = ['p1', 'p2', 'p3', 'p4'];
+    const DEFAULT_PROFILES = {
+      p1: { name: 'Papá',   avatar: '🎅' },
+      p2: { name: 'Mamá',   avatar: '🤶' },
+      p3: { name: 'Toni',   avatar: '🦌' },
+      p4: { name: 'Víctor', avatar: '⛄' }
+    };
+    const AVATARS = ['🎅','🤶','🦌','⛄','🎄','🎁','🧝','🐧','⭐','🔔','🍪','🧦','❄️','🕯️','🐻‍❄️','🎀','🍫','☃️'];
+
+    /* ══════════════════════════════════════════════════════════════════
+       3. CAPA DE DATOS
+       Dos implementaciones con la misma interfaz:
+       · Firebase Firestore (tiempo real entre dispositivos)
+       · localStorage (modo local de prueba)
+       Colecciones en Firestore:
+         profiles/{p1..p4}  → { name, avatar }
+         gifts/{autoId}     → { forId, name, link, price, notes,
+                                addedBy, createdAt, updatedAt, updatedBy }
+       ══════════════════════════════════════════════════════════════════ */
+    async function createFirebaseStore() {
+      const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+      const [{ initializeApp }, fs] = await Promise.all([
+        import(`${base}/firebase-app.js`),
+        import(`${base}/firebase-firestore.js`)
+      ]);
+      const { getFirestore, collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc } = fs;
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const giftsCol = collection(db, 'gifts');
+      const profilesCol = collection(db, 'profiles');
+      let seeded = false;
+
+      return {
+        mode: 'firebase',
+        subscribeProfiles(cb, onErr) {
+          return onSnapshot(profilesCol, snap => {
+            const data = {};
+            snap.forEach(d => { data[d.id] = d.data(); });
+            // La primera vez (base de datos vacía) crea los 4 perfiles por defecto
+            if (!seeded && !snap.metadata.fromCache) {
+              seeded = true;
+              PROFILE_IDS.forEach(id => { if (!data[id]) setDoc(doc(db, 'profiles', id), DEFAULT_PROFILES[id], { merge: true }).catch(console.error); });
+            }
+            cb(data);
+          }, onErr);
+        },
+        subscribeGifts(cb, onErr) {
+          return onSnapshot(giftsCol, snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), onErr);
+        },
+        saveProfile: (id, data) => setDoc(doc(db, 'profiles', id), data, { merge: true }),
+        addGift: data => addDoc(giftsCol, data),
+        updateGift: (id, data) => updateDoc(doc(db, 'gifts', id), data),
+        deleteGift: id => deleteDoc(doc(db, 'gifts', id))
+      };
+    }
+
+    function createLocalStore() {
+      const KEY = 'xmas-gifts.local.v1';
+      const listeners = { profiles: [], gifts: [] };
+      const empty = () => ({ profiles: {}, gifts: [] });
+      // Copia en memoria: si el navegador bloquea localStorage (vista previa, modo privado…)
+      // la app sigue funcionando durante la sesión en vez de "no hacer nada".
+      let memory = null;
+      const read = () => {
+        try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch {}
+        return memory ? structuredClone(memory) : empty();
+      };
+      const emit = () => { const d = read(); listeners.profiles.forEach(f => f(d.profiles)); listeners.gifts.forEach(f => f(d.gifts)); };
+      const write = d => { memory = structuredClone(d); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { console.warn('localStorage no disponible, se guarda solo en memoria', e); } emit(); };
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      window.addEventListener('storage', e => { if (e.key === KEY) emit(); }); // sincroniza pestañas del mismo navegador
+
+      return {
+        mode: 'local',
+        subscribeProfiles(cb) { listeners.profiles.push(cb); cb(read().profiles); },
+        subscribeGifts(cb) { listeners.gifts.push(cb); cb(read().gifts); },
+        async saveProfile(id, data) { const d = read(); d.profiles[id] = { ...d.profiles[id], ...data }; write(d); },
+        async addGift(data) { const d = read(); d.gifts.push({ id: uid(), ...data }); write(d); },
+        async updateGift(id, data) { const d = read(); const g = d.gifts.find(x => x.id === id); if (g) Object.assign(g, data); write(d); },
+        async deleteGift(id) { const d = read(); d.gifts = d.gifts.filter(x => x.id !== id); write(d); }
+      };
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       4. ESTADO Y UTILIDADES
+       ══════════════════════════════════════════════════════════════════ */
+    const prefs = {
+      get(k, def) { try { const v = localStorage.getItem('xmas-gifts.' + k); return v === null ? def : JSON.parse(v); } catch { return def; } },
+      set(k, v) { try { localStorage.setItem('xmas-gifts.' + k, JSON.stringify(v)); } catch {} }
+    };
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const state = {
+      profiles: {},
+      gifts: [],
+      me: prefs.get('me', null),
+      tab: prefs.get('tab', null),
+      snow: prefs.get('snow', !reduceMotion),
+      giftsLoaded: false,
+      profilesLoaded: false,
+      editingGiftId: null,
+      editingProfileId: null,
+      pickedAvatar: null
+    };
+
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const prof = id => ({ ...(DEFAULT_PROFILES[id] || { name: 'Alguien', avatar: '🎄' }), ...(state.profiles[id] || {}) });
+    const giftsFor = id => state.gifts.filter(g => g.forId === id);
+    const euro = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+    const fmtPrice = p => euro.format(Number(p));
+    const hasPrice = p => p !== null && p !== undefined && p !== '' && !isNaN(Number(p));
+    const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+
+    function timeAgo(ms) {
+      if (!ms) return '';
+      const diff = (ms - Date.now()) / 1000;
+      const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+      for (const [u, s] of units) if (Math.abs(diff) >= s) return rtf.format(Math.round(diff / s), u);
+      return 'ahora mismo';
+    }
+
+    function safeUrl(url) {
+      let u = String(url || '').trim();
+      if (!u) return '';
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+      return u;
+    }
+
+    function parsePrice(v) {
+      const s = String(v || '').replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+      if (!s) return null;
+      const n = parseFloat(s);
+      return isNaN(n) || n < 0 ? null : Math.round(n * 100) / 100;
+    }
+
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+    const ICON = {
+      ext: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+      edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+      snow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1 19.1 4.9"/><path d="m9 4 3 3 3-3M9 20l3-3 3 3M4 9l3 3-3 3M20 9l-3 3 3 3"/></svg>'
+    };
+
+    function toast(msg, type = 'ok') {
+      const el = document.createElement('div');
+      el.className = 'toast' + (type === 'error' ? ' error' : '');
+      el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✨'}</span><span>${esc(msg)}</span>`;
+      $('#toast-wrap').appendChild(el);
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, 2800);
+    }
+
+    function daysToChristmas() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let xmas = new Date(now.getFullYear(), 11, 25);
+      if (today > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+      return Math.round((xmas - today) / 86400000);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       5. RENDER
+       ══════════════════════════════════════════════════════════════════ */
+    function showScreen(name) {
+      ['loading', 'login', 'app'].forEach(s => $('#screen-' + s).classList.toggle('hidden', s !== name));
+    }
+
+    function render() {
+      if (!state.giftsLoaded || !state.profilesLoaded) return showScreen('loading');
+      if (!state.me || !PROFILE_IDS.includes(state.me)) { renderLogin(); return showScreen('login'); }
+      if (!PROFILE_IDS.includes(state.tab)) state.tab = state.me;
+      renderApp();
+      showScreen('app');
+    }
+
+    function renderLogin() {
+      const d = daysToChristmas();
+      $('#countdown').textContent = d === 0 ? '🎉 ¡Feliz Navidad!' : `✨ ${d === 1 ? 'Falta 1 día' : `Faltan ${d} días`} para Navidad`;
+      $('#local-hint').classList.toggle('hidden', store.mode !== 'local');
+
+      $('#profile-grid').innerHTML = PROFILE_IDS.map((id, i) => {
+        const p = prof(id);
+        const n = giftsFor(id).length;
+        return `
+          <div class="relative" style="animation-delay:${i * 60}ms">
+            <button data-action="login" data-id="${id}" class="profile-card" style="animation-delay:${i * 60}ms">
+              <span class="avatar w-20 h-20 text-4xl">${esc(p.avatar)}</span>
+              <span class="font-display text-xl font-bold text-forest text-center leading-tight break-words max-w-full px-1">${esc(p.name)}</span>
+              <span class="text-xs font-semibold text-ink/50">${plural(n, 'regalo', 'regalos')} en su lista</span>
+            </button>
+            <button data-action="edit-profile" data-id="${id}" class="absolute top-2.5 right-2.5 w-10 h-10 rounded-full grid place-items-center text-ink/50 hover:text-forest hover:bg-cream transition" aria-label="Editar perfil de ${esc(p.name)}">${ICON.edit}</button>
+          </div>`;
+      }).join('');
+    }
+
+    function renderApp() {
+      const me = prof(state.me);
+      $('#me-avatar').textContent = me.avatar;
+      $('#me-name').textContent = me.name;
+
+      const isLocal = store.mode === 'local';
+      $('#conn-dot').classList.toggle('local', isLocal);
+      $('#conn-label').textContent = isLocal ? 'Modo local' : 'En directo';
+
+      // Pestañas
+      $('#person-tabs').innerHTML = PROFILE_IDS.map(id => {
+        const p = prof(id);
+        const n = giftsFor(id).length;
+        const active = id === state.tab;
+        return `
+          <button data-action="tab" data-id="${id}" class="person-tab ${active ? 'active' : ''}" aria-current="${active}">
+            ${n ? `<span class="count">${n}</span>` : ''}
+            <span class="avatar w-11 h-11 text-2xl">${esc(p.avatar)}</span>
+            <span class="text-xs font-bold truncate max-w-full px-1">${id === state.me ? 'Yo' : esc(p.name)}</span>
+          </button>`;
+      }).join('');
+
+      // Resumen
+      const owner = prof(state.tab);
+      const list = giftsFor(state.tab);
+      const total = list.reduce((s, g) => s + (hasPrice(g.price) ? Number(g.price) : 0), 0);
+      const isMine = state.tab === state.me;
+      $('#list-summary').innerHTML = `
+        <div class="flex items-end justify-between gap-3">
+          <div class="min-w-0">
+            <p class="uppercase tracking-[.2em] text-[10px] font-bold text-gold">Carta a los Reyes</p>
+            <h2 class="font-display text-3xl font-bold text-forest leading-tight break-words">
+              ${isMine ? 'Mi lista' : `Lista de <span class="italic text-berry">${esc(owner.name)}</span>`}
+            </h2>
+          </div>
+          <span class="avatar w-14 h-14 text-3xl flex-none">${esc(owner.avatar)}</span>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+          <span class="px-3 py-1.5 rounded-full bg-white border border-gold/30 text-forest">🎄 ${plural(list.length, 'regalo', 'regalos')}</span>
+          ${total ? `<span class="px-3 py-1.5 rounded-full bg-white border border-gold/30 text-[#7A5B12]">💰 ~${fmtPrice(total)}</span>` : ''}
+        </div>`;
+
+      // Solo se pueden añadir regalos a la lista propia
+      $('#fab-label').textContent = 'Añadir a mi lista';
+      document.querySelector('.fab').style.display = isMine ? '' : 'none';
+
+      // Lista (los más nuevos primero)
+      const shown = list.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!shown.length) {
+        const msg = isMine ? 'Tu lista está vacía. ¡Añade lo que te gustaría recibir!' : `${esc(owner.name)} aún no ha pedido nada.`;
+        $('#gift-list').innerHTML = `
+          <div class="card p-8 text-center sm:col-span-2">
+            <div class="text-5xl mb-3">🦌</div>
+            <p class="font-display text-xl font-bold text-forest">Lista vacía</p>
+            <p class="text-ink/60 mt-1.5 text-sm">${msg}</p>
+            ${isMine ? '<button data-action="new-gift" class="btn btn-green mt-5">＋ Añadir el primer regalo</button>' : ''}
+          </div>`;
+      } else {
+        $('#gift-list').innerHTML = shown.map(giftCard).join('');
+      }
+    }
+
+    function giftCard(g, i) {
+      const adder = prof(g.addedBy);
+      const link = g.link ? safeUrl(g.link) : '';
+      return `
+        <article class="card gift-card" style="animation-delay:${Math.min(i, 8) * 40}ms">
+          <div class="flex items-start gap-3">
+            <div class="gift-icon">🎁</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-display text-lg font-bold leading-snug break-words text-ink">${esc(g.name)}</h3>
+                ${hasPrice(g.price) ? `<span class="price-chip">${fmtPrice(g.price)}</span>` : ''}
+              </div>
+              <p class="text-xs text-ink/55 mt-1">
+                Añadido por <b class="text-ink/70">${esc(adder.avatar)} ${esc(adder.name)}</b>${g.createdAt ? ` · ${timeAgo(g.createdAt)}` : ''}
+              </p>
+            </div>
+          </div>
+
+          ${g.notes ? `<p class="notes">📝 ${esc(g.notes)}</p>` : ''}
+
+          ${link ? `
+          <div class="mt-4">
+            <a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline w-full">${ICON.ext} Ver en tienda</a>
+          </div>` : ''}
+
+          ${g.forId === state.me ? `
+          <div class="mt-3 pt-1.5 border-t border-cream flex justify-end gap-1">
+            <button data-action="edit-gift" data-id="${g.id}" class="icon-btn">${ICON.edit} Editar</button>
+            <button data-action="delete-gift" data-id="${g.id}" class="icon-btn danger">${ICON.trash} Borrar</button>
+          </div>` : '<div class="h-3"></div>'}
+        </article>`;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       6. MODALES
+       ══════════════════════════════════════════════════════════════════ */
+    let lastFocus = null;
+    function openModal(id) {
+      lastFocus = document.activeElement;
+      $('#' + id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModals() {
+      $$('.modal').forEach(m => m.classList.add('hidden'));
+      document.body.style.overflow = '';
+      if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+      lastFocus?.focus?.();
+    }
+
+    // Confirmación personalizada (sin alert/confirm del navegador)
+    let confirmResolver = null;
+    function confirmDialog({ title, message, ok = 'Aceptar', icon = '🎁', danger = true }) {
+      $('#confirm-title').textContent = title;
+      $('#confirm-msg').textContent = message;
+      $('#confirm-icon').textContent = icon;
+      const okBtn = $('#confirm-ok');
+      okBtn.textContent = ok;
+      okBtn.className = 'btn flex-1 ' + (danger ? 'btn-red' : 'btn-green');
+      $('#confirm-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => okBtn.focus(), 50);
+      return new Promise(res => { confirmResolver = res; });
+    }
+    function resolveConfirm(value) {
+      $('#confirm-modal').classList.add('hidden');
+      if (!$$('.modal').some(m => !m.classList.contains('hidden'))) document.body.style.overflow = '';
+      if (confirmResolver) { const r = confirmResolver; confirmResolver = null; r(value); }
+    }
+
+    // Formulario de regalo (cada uno solo añade/edita SUS propios regalos)
+
+    function openGiftForm(giftId = null) {
+      const g = giftId ? state.gifts.find(x => x.id === giftId) : null;
+      if (giftId && !g) return toast('Ese regalo ya no existe', 'error');
+      if (g && g.forId !== state.me) return toast('Solo puedes editar tus propios regalos', 'error');
+      state.editingGiftId = giftId;
+
+      $('#gift-modal-title').textContent = g ? 'Editar regalo' : 'Añadir regalo';
+      $('#gift-submit').textContent = g ? 'Guardar cambios' : 'Guardar regalo';
+      $('#f-name').value = g?.name || '';
+      $('#f-link').value = g?.link || '';
+      $('#f-price').value = g && hasPrice(g.price) ? String(g.price).replace('.', ',') : '';
+      $('#f-notes').value = g?.notes || '';
+      $('#f-name').classList.remove('error');
+      $('#f-name-err').classList.add('hidden');
+
+      openModal('gift-modal');
+      if (!g) setTimeout(() => $('#f-name').focus(), 120);
+    }
+
+    async function submitGiftForm(e) {
+      e.preventDefault();
+      const name = $('#f-name').value.trim();
+      if (!name) {
+        $('#f-name').classList.add('error');
+        $('#f-name-err').classList.remove('hidden');
+        $('#f-name').focus();
+        return;
+      }
+      const data = {
+        forId: state.me, // siempre es un regalo que pide quien está usando la app
+        name,
+        link: $('#f-link').value.trim() ? safeUrl($('#f-link').value) : '',
+        price: parsePrice($('#f-price').value),
+        notes: $('#f-notes').value.trim(),
+        updatedAt: Date.now(),
+        updatedBy: state.me
+      };
+
+      // Guardado optimista: cerramos el formulario al momento y Firebase
+      // sincroniza por detrás (si no, en una conexión lenta parece que "no pasa nada").
+      const editingId = state.editingGiftId;
+      const write = editingId
+        ? store.updateGift(editingId, data)
+        : store.addGift({ ...data, addedBy: state.me, createdAt: Date.now() });
+
+      closeModals();
+      if (state.tab !== state.me) { state.tab = state.me; prefs.set('tab', state.me); render(); }
+      toast(editingId ? 'Regalo actualizado' : '¡Regalo añadido a tu lista! 🎄');
+      trackWrite(write);
+    }
+
+    // Avisa si Firebase rechaza el guardado o no responde
+    function trackWrite(promise) {
+      let done = false;
+      const timer = setTimeout(() => {
+        if (!done) toast('Firebase no responde: comprueba que has creado la base de datos Firestore y tu conexión.', 'error');
+      }, 10000);
+      Promise.resolve(promise)
+        .then(() => { done = true; clearTimeout(timer); })
+        .catch(err => {
+          done = true; clearTimeout(timer);
+          console.error(err);
+          toast(err?.code === 'permission-denied'
+            ? 'Firebase ha bloqueado el guardado: revisa las reglas de Firestore.'
+            : 'No se ha podido guardar: ' + (err?.message || 'error desconocido'), 'error');
+        });
+    }
+
+    // Formulario de perfil
+    function openProfileForm(id) {
+      state.editingProfileId = id;
+      const p = prof(id);
+      state.pickedAvatar = p.avatar;
+      $('#p-name').value = p.name;
+      $('#p-preview').textContent = p.avatar;
+      $('#p-name').classList.remove('error');
+      $('#p-name-err').classList.add('hidden');
+      const options = AVATARS.includes(p.avatar) ? AVATARS : [p.avatar, ...AVATARS];
+      $('#emoji-grid').innerHTML = options.map(e => `<button type="button" data-action="pick-avatar" data-emoji="${esc(e)}" class="emoji-opt ${e === p.avatar ? 'on' : ''}" aria-label="Avatar ${esc(e)}">${esc(e)}</button>`).join('');
+      openModal('profile-modal');
+    }
+
+    async function submitProfileForm(e) {
+      e.preventDefault();
+      const name = $('#p-name').value.trim();
+      if (!name) {
+        $('#p-name').classList.add('error');
+        $('#p-name-err').classList.remove('hidden');
+        return;
+      }
+      try {
+        await store.saveProfile(state.editingProfileId, { name, avatar: state.pickedAvatar });
+        toast('Perfil guardado');
+        closeModals();
+      } catch (err) {
+        console.error(err);
+        toast('No se ha podido guardar el perfil.', 'error');
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       7. ACCIONES
+       ══════════════════════════════════════════════════════════════════ */
+    async function deleteGift(id) {
+      const g = state.gifts.find(x => x.id === id);
+      if (!g) return;
+      const ok = await confirmDialog({
+        title: '¿Borrar este regalo?',
+        message: `«${g.name}» desaparecerá de la lista de ${prof(g.forId).name} para todos.`,
+        ok: 'Borrar', icon: '🗑️'
+      });
+      if (!ok) return;
+      toast('Regalo borrado');
+      trackWrite(store.deleteGift(id));
+    }
+
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const { action, id } = el.dataset;
+      switch (action) {
+        case 'login':
+          state.me = id; state.tab = id; prefs.set('me', id); prefs.set('tab', id);
+          render(); window.scrollTo({ top: 0 });
+          toast(`¡Hola, ${prof(id).name}! ${prof(id).avatar}`);
+          break;
+        case 'logout':
+          state.me = null; prefs.set('me', null); render(); window.scrollTo({ top: 0 });
+          break;
+        case 'tab':
+          state.tab = id; prefs.set('tab', id); render();
+          break;
+        case 'new-gift': if (state.tab !== state.me) { state.tab = state.me; prefs.set('tab', state.me); render(); } openGiftForm(); break;
+        case 'edit-gift': openGiftForm(id); break;
+        case 'delete-gift': deleteGift(id); break;
+        case 'edit-profile': openProfileForm(id); break;
+        case 'pick-avatar':
+          state.pickedAvatar = el.dataset.emoji;
+          $('#p-preview').textContent = state.pickedAvatar;
+          $$('.emoji-opt').forEach(b => b.classList.toggle('on', b === el));
+          break;
+        case 'close-modal': closeModals(); break;
+        case 'confirm-yes': resolveConfirm(true); break;
+        case 'confirm-no': resolveConfirm(false); break;
+        case 'toggle-snow': setSnow(!state.snow); break;
+      }
+    });
+
+    $('#gift-form').addEventListener('submit', submitGiftForm);
+    $('#profile-form').addEventListener('submit', submitProfileForm);
+    $('#f-name').addEventListener('input', () => { $('#f-name').classList.remove('error'); $('#f-name-err').classList.add('hidden'); });
+    $('#p-name').addEventListener('input', () => { $('#p-name').classList.remove('error'); $('#p-name-err').classList.add('hidden'); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!$('#confirm-modal').classList.contains('hidden')) resolveConfirm(false);
+      else closeModals();
+    });
+
+    /* ══════════════════════════════════════════════════════════════════
+       8. NIEVE (canvas ligero, se pausa si la pestaña no está visible)
+       ══════════════════════════════════════════════════════════════════ */
+    const Snow = (() => {
+      const canvas = $('#snow');
+      const ctx = canvas.getContext('2d');
+      let flakes = [], raf = null, w = 0, h = 0;
+
+      const make = initial => ({
+        x: Math.random() * w,
+        y: initial ? Math.random() * h : -10 - Math.random() * 40,
+        r: Math.random() * 2.6 + 0.9,
+        speed: Math.random() * 0.55 + 0.25,
+        drift: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.45 + 0.35
+      });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.round(Math.min(120, Math.max(35, (w * h) / 13000)));
+        flakes = Array.from({ length: count }, () => make(true));
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.y += f.speed + f.r * 0.12;
+          f.x += Math.sin(f.drift) * 0.45;
+          if (f.y > h + 8 || f.x < -10 || f.x > w + 10) Object.assign(f, make(false));
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(168,188,204,${f.alpha})`; // copos gris azulado: visibles sobre el fondo crema
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      const start = () => { if (raf) return; if (!w) resize(); canvas.style.display = 'block'; raf = requestAnimationFrame(frame); };
+      const stop = () => { if (raf) cancelAnimationFrame(raf); raf = null; ctx.clearRect(0, 0, w, h); canvas.style.display = 'none'; };
+
+      let resizeTimer;
+      window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (state.snow) resize(); }, 150); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = null; } } else if (state.snow) start(); });
+      return { start, stop };
+    })();
+
+    function setSnow(on) {
+      state.snow = on;
+      prefs.set('snow', on);
+      on ? Snow.start() : Snow.stop();
+      $$('.snow-toggle').forEach(b => {
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('title', on ? 'Desactivar nieve' : 'Activar nieve');
+        b.innerHTML = `${ICON.snow}<span class="${b.classList.contains('!px-2.5') ? 'sr-only' : ''}">Nieve: ${on ? 'sí' : 'no'}</span>`;
+        b.style.color = on ? '#1F4D3A' : '';
+      });
+    }
+
+    /* ══════════════════════════════════════════════════════════════════
+       9. ARRANQUE
+       ══════════════════════════════════════════════════════════════════ */
+    let store;
+    try {
+      store = FIREBASE_READY ? await createFirebaseStore() : createLocalStore();
+    } catch (err) {
+      console.error('Error iniciando Firebase:', err);
+      store = createLocalStore();
+      setTimeout(() => toast('No se pudo conectar con Firebase. Usando modo local.', 'error'), 400);
+    }
+
+    setSnow(state.snow);
+
+    const onFirestoreError = err => {
+      console.error(err);
+      state.giftsLoaded = state.profilesLoaded = true;
+      render();
+      toast(err?.code === 'permission-denied'
+        ? 'Firebase ha denegado el acceso: revisa las reglas de Firestore.'
+        : 'Error de conexión con la base de datos.', 'error');
+    };
+
+    store.subscribeProfiles(profiles => { state.profiles = profiles || {}; state.profilesLoaded = true; render(); }, onFirestoreError);
+    store.subscribeGifts(gifts => { state.gifts = gifts || []; state.giftsLoaded = true; render(); }, onFirestoreError);
+
+    // Refresca los "hace X minutos" cada minuto
+    setInterval(() => { if (state.me && !document.hidden && $$('.modal').every(m => m.classList.contains('hidden'))) render(); }, 60000);
+  </script>
+</body>
+</html>
